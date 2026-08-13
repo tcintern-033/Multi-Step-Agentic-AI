@@ -7,7 +7,7 @@ This project implements a sophisticated AI Assistant capable of determining when
 ```text
 User
  ↓
-LLM Agent
+LLM Agent ← (State Checkpointer: SQLite Memory)
  ↓
 Tool Selection
  ↓
@@ -21,15 +21,16 @@ Final Response
 ```
 
 ## Features
+- **Conversation Memory**: Remembers context across multiple turns using LangGraph's checkpointer mechanism (`SqliteSaver`).
 - **Tool Calling**: The agent correctly determines if a tool is needed based on the user's query.
 - **Function Calling**: LLM natively triggers Python functions with correctly structured arguments.
 - **LangChain**: Used for core tool definitions, vector stores, and model orchestration.
-- **LangGraph**: Orchestrates the state-based agent workflow (agent -> tool -> agent).
+- **LangGraph**: Orchestrates the state-based agent workflow (agent -> tool -> agent) and manages conversation state.
 - **RAG**: A local knowledge base with a RAG tool for information retrieval.
 - **Error Handling**: Graceful error management for invalid inputs or execution failures.
 - **Logging**: Detailed execution logs.
 - **LangSmith**: Native tracing integration for observability.
-- **Streamlit**: Minimal professional UI.
+- **Multiple Interfaces**: Includes a Streamlit UI and a full FastAPI backend with a custom vanilla JS frontend.
 
 ## Installation
 
@@ -63,10 +64,20 @@ Ensure you have `OPENAI_API_KEY` set.
 
 ## Running
 
-Start the Streamlit application:
+You can run this project using either Streamlit or FastAPI.
+
+**Option 1: Streamlit App**
+Start the simple Streamlit application:
 ```bash
 streamlit run app.py
 ```
+
+**Option 2: FastAPI + Custom Frontend**
+Start the FastAPI server which serves the custom UI on port 8000:
+```bash
+uvicorn api:app --reload
+```
+Then navigate to `http://127.0.0.1:8000` in your browser.
 
 ## Example Queries
 
@@ -77,7 +88,7 @@ Try asking the agent:
 - "What is machine learning?" (Answers directly without tools)
 
 ## Agent Workflow
-The agent uses LangGraph to manage state. The user query is passed to an LLM node that can output tool calls. If tool calls are present, execution is routed to a Tool Node, which executes the corresponding tools and passes the results back to the LLM node for a final cohesive response.
+The agent uses LangGraph to manage state and memory. The user query is appended to the current conversation thread (maintained by an SQLite checkpointer). It is then passed to an LLM node that can output tool calls. If tool calls are present, execution is routed to a Tool Node, which executes the corresponding tools and passes the results back to the LLM node for a final cohesive response. Because of the checkpointer, follow-up questions successfully reference past tool outputs and conversational context.
 
 ## LangSmith
 To enable tracing for observability:
@@ -99,5 +110,6 @@ To deploy this Streamlit app, you can use Streamlit Community Cloud:
 - **Tool calling**: The actual execution of the function by the application based on the LLM's function call.
 - **Agent vs LLM**: An LLM is a text-generation model. An Agent is a system that uses an LLM to make decisions, execute tools, and orchestrate a workflow to achieve a goal.
 - **LangGraph**: A library for building stateful, multi-actor applications with LLMs.
+- **Checkpointers (State Memory)**: Mechanisms in LangGraph to save graph state at each superstep. This enables persistent conversation memory, time-travel debugging, and fault tolerance.
 - **RAG**: Retrieval-Augmented Generation, injecting relevant retrieved context into the LLM prompt.
 - **Tool result flow**: Passing the execution output of a tool back as a distinct "Tool Message" so the LLM understands what happened.
