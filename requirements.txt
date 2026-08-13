@@ -1,5 +1,6 @@
 langchain>=0.2.0
 langgraph>=0.1.0
+langgraph-checkpoint-sqlite
 langchain-openai
 langchain-community
 langsmith
@@ -9,4 +10,4 @@ python-dotenv
 faiss-cpu
 tiktoken
 fastapi
-uvicorn
+uvicorn

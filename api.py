@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from src.agent.graph import graph
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage, SystemMessage
@@ -35,6 +35,7 @@ async def serve_frontend():
 
 class ChatRequest(BaseModel):
     messages: List[Dict[str, Any]]
+    thread_id: Optional[str] = "default_session"
 
 def dict_to_message(msg: Dict[str, Any]):
     role = msg.get("role")
@@ -68,11 +69,18 @@ def message_to_dict(msg):
 @app.post("/chat")
 async def chat_endpoint(request: ChatRequest):
     try:
-        # Reconstruct LangChain message objects
-        lc_messages = [dict_to_message(m) for m in request.messages]
+        if not request.messages:
+            return {"messages": []}
+            
+        # Extract the latest user message
+        latest_message = request.messages[-1]
+        new_message = dict_to_message(latest_message)
         
-        # Invoke graph
-        result = graph.invoke({"messages": lc_messages})
+        # Invoke graph with checkpointer configuration
+        result = graph.invoke(
+            {"messages": [new_message]}, 
+            config={"configurable": {"thread_id": request.thread_id}}
+        )
         
         # Convert updated state back to dicts
         updated_messages = [message_to_dict(m) for m in result["messages"]]

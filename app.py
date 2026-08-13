@@ -3,11 +3,14 @@ import logging
 from src.config import logger
 from src.agent.graph import graph
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
-
+import uuid
 st.set_page_config(page_title="AI Tool-Calling Agent", layout="centered")
 
 st.title("AI Tool-Calling Agent 🤖")
 st.markdown("A LangGraph-powered AI assistant that can seamlessly execute tools to answer your questions.")
+
+if "thread_id" not in st.session_state:
+    st.session_state.thread_id = str(uuid.uuid4())
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -31,6 +34,7 @@ for msg in st.session_state.messages:
 # Clear button
 if st.button("Clear Conversation"):
     st.session_state.messages = []
+    st.session_state.thread_id = str(uuid.uuid4())
     st.rerun()
 
 # User input
@@ -43,7 +47,11 @@ if user_query:
     
     with st.spinner("Thinking..."):
         try:
-            result = graph.invoke({"messages": st.session_state.messages})
+            # We only send the new message to LangGraph; the checkpointer maintains the history.
+            result = graph.invoke(
+                {"messages": [HumanMessage(content=user_query)]},
+                config={"configurable": {"thread_id": st.session_state.thread_id}}
+            )
             st.session_state.messages = result["messages"]
         except Exception as e:
             logger.error(f"[AGENT] Error during execution: {e}")

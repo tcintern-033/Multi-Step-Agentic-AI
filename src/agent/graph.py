@@ -28,6 +28,10 @@ def agent_node(state: AgentState):
         
     return {"messages": [response]}
 
+import os
+import sqlite3
+from langgraph.checkpoint.sqlite import SqliteSaver
+
 # Build the graph
 workflow = StateGraph(AgentState)
 
@@ -48,5 +52,12 @@ workflow.add_conditional_edges(
 )
 workflow.add_edge("tools", "agent")
 
+# Configure persistent memory checkpointer
+db_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "checkpoints.sqlite")
+os.makedirs(os.path.dirname(db_path), exist_ok=True)
+conn = sqlite3.connect(db_path, check_same_thread=False)
+memory = SqliteSaver(conn)
+memory.setup() # Ensure tables are created
+
 # Compile graph
-graph = workflow.compile()
+graph = workflow.compile(checkpointer=memory)

@@ -311,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: session.messages })
+                body: JSON.stringify({ messages: session.messages, thread_id: currentSessionId })
             });
 
             if (!response.ok) throw new Error(`Status ${response.status}`);
@@ -388,6 +388,11 @@ document.addEventListener('DOMContentLoaded', () => {
     clearChatBtn.addEventListener('click', () => {
         const session = getCurrentSession();
         if (session) {
+            // Generate a new thread ID so the checkpointer starts fresh
+            const newId = 'sess_' + Date.now();
+            session.id = newId;
+            currentSessionId = newId;
+            
             session.messages = [
                 {
                     role: 'assistant',
@@ -395,6 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             ];
             saveSessions();
+            renderSessionList();
             loadCurrentSessionChat();
         }
     });
