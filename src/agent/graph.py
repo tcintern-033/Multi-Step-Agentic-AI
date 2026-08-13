@@ -1,8 +1,8 @@
 import logging
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode, tools_condition
-from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
-from src.config import HUGGINGFACE_REPO_ID
+from langchain_openai import ChatOpenAI
+from src.config import OPENAI_MODEL
 from src.agent.state import AgentState
 from src.tools.calculator import calculator
 from src.tools.rag_tool import search_knowledge_base
@@ -12,14 +12,7 @@ logger = logging.getLogger("agent")
 # Define tools
 tools = [calculator, search_knowledge_base]
 
-# Initialize LLM
-endpoint = HuggingFaceEndpoint(
-    repo_id=HUGGINGFACE_REPO_ID,
-    task="text-generation",
-    max_new_tokens=512,
-    do_sample=False,
-)
-llm = ChatHuggingFace(llm=endpoint)
+llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 
 # Define nodes

@@ -11,5 +11,5 @@ logging.basicConfig(
 )
 logger = logging.getLogger("agent")
 
-HUGGINGFACEHUB_API_TOKEN = os.getenv("HUGGINGFACEHUB_API_TOKEN")
-HUGGINGFACE_REPO_ID = os.getenv("HUGGINGFACE_REPO_ID", "meta-llama/Meta-Llama-3-8B-Instruct")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")

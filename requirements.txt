@@ -1,6 +1,6 @@
 langchain>=0.2.0
 langgraph>=0.1.0
-langchain-huggingface
+langchain-openai
 langchain-community
 langsmith
 streamlit
@@ -9,4 +9,4 @@ python-dotenv
 faiss-cpu
 tiktoken
 fastapi
-uvicorn
+uvicorn
